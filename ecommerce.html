@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --surface-0: #f2f0e9;
+    --surface-1: #f7f6f2;
+    --surface-2: #ffffff;
+    --text-primary: #1a1a18;
+    --text-secondary: #5f5e5a;
+    --text-muted: #888780;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.18);
+    --bg-accent: #e6f1fb;
+    --border-accent: #85b7eb;
+    --text-accent: #185fa5;
+    --fill-accent: #378add;
+    --on-accent: #ffffff;
+    --bg-success: #eaf3de;
+    --border-success: #97c459;
+    --text-success: #3b6d11;
+    --bg-danger: #fcebeb;
+    --text-danger: #a32d2d;
+    --radius: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface-0: #1a1a18;
+      --surface-1: #242420;
+      --surface-2: #2e2e2a;
+      --text-primary: #f0ede6;
+      --text-secondary: #a8a69e;
+      --text-muted: #6e6d68;
+      --border: rgba(255,255,255,0.1);
+      --border-strong: rgba(255,255,255,0.18);
+      --bg-accent: #0c447c;
+      --border-accent: #185fa5;
+      --text-accent: #85b7eb;
+      --fill-accent: #378add;
+      --on-accent: #ffffff;
+      --bg-success: #27500a;
+      --border-success: #3b6d11;
+      --text-success: #97c459;
+      --bg-danger: #501313;
+      --text-danger: #f09595;
+    }
+  }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--surface-0); color: var(--text-primary); min-height: 100vh; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+  /* Header */
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+  .logo { font-size: 20px; font-weight: 500; color: var(--text-primary); }
+  .cart-btn { position: relative; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: var(--radius); border: 0.5px solid var(--border-strong); background: var(--surface-2); cursor: pointer; font-size: 14px; color: var(--text-primary); transition: background 0.15s; }
+  .cart-btn:hover { background: var(--surface-1); }
+  .cart-count { background: var(--fill-accent); color: var(--on-accent); font-size: 11px; font-weight: 500; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; }
+  /* Products */
+  .section-title { font-size: 18px; font-weight: 500; margin-bottom: 1rem; }
+.products{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:20px;
+}
+
+  @media (max-width: 500px) { .products { grid-template-columns: 1fr; } }
+
+  .card{
+    background:#fff;
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 8px 20px rgba(0,0,0,.08);
+    transition:.3s ease;
+}
+
+.card-img{
+    width:100%;
+    height:250px;
+    overflow:hidden;
+    background:#f8f8f8;
+}
+
+.card-img img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    transition:0.4s ease;
+}
+
+.card:hover .card-img img{
+    transform:scale(1.08);
+}
+
+  .card-body { padding: 1rem 1.25rem; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: var(--radius); margin-bottom: 8px; }
+  .badge-new { background: var(--bg-success); color: var(--text-success); }
+  .badge-sale { background: var(--bg-danger); color: var(--text-danger); }
+  .card-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  .card-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.5; }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; }
+  .price { font-size: 18px; font-weight: 500; }
+  .price-old { font-size: 13px; color: var(--text-muted); text-decoration: line-through; margin-left: 6px; }
+  .add-btn { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--radius); border: 0.5px solid var(--border-strong); background: var(--surface-1); cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text-primary); transition: all 0.15s; }
+  .add-btn:hover { background: var(--fill-accent); color: var(--on-accent); border-color: var(--fill-accent); }
+  .add-btn.added { background: var(--bg-success); color: var(--text-success); border-color: var(--border-success); }
+  /* Toast */
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--surface-2); border: 0.5px solid var(--border-strong); border-radius: var(--radius); padding: 10px 18px; font-size: 13px; color: var(--text-primary); transition: transform 0.25s ease; z-index: 300; white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  /* Cart Sidebar */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 150; }
+  .overlay.open { display: block; }
+  .cart-sidebar { display: none; position: fixed; top: 0; right: 0; width: 300px; height: 100%; background: var(--surface-2); border-left: 0.5px solid var(--border); padding: 1.25rem; z-index: 200; flex-direction: column; gap: 12px; overflow-y: auto; }
+  .cart-sidebar.open { display: flex; }
+  .cart-header { display: flex; justify-content: space-between; align-items: center; }
+  .cart-header h3 { font-size: 16px; font-weight: 500; }
+  .close-btn { background: none; border: none; cursor: pointer; color: var(--text-secondary); font-size: 22px; line-height: 1; }
+  .cart-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .cart-item-icon { font-size: 24px; width: 44px; height: 44px; border-radius: var(--radius); background: var(--surface-1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-size: 13px; font-weight: 500; }
+  .cart-item-price { font-size: 12px; color: var(--text-secondary); }
+  .cart-item-qty { display: flex; align-items: center; gap: 6px; }
+  .qty-btn { width: 24px; height: 24px; border-radius: var(--radius); border: 0.5px solid var(--border-strong); background: var(--surface-1); cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  .qty-num { font-size: 13px; font-weight: 500; min-width: 16px; text-align: center; }
+  .cart-total { margin-top: auto; padding-top: 12px; border-top: 0.5px solid var(--border); }
+  .total-row { display: flex; justify-content: space-between; font-size: 14px; font-weight: 500; margin-bottom: 12px; }
+  .checkout-btn { width: 100%; padding: 10px; border-radius: var(--radius); border: none; background: var(--fill-accent); color: var(--on-accent); font-size: 14px; font-weight: 500; cursor: pointer; }
+  .checkout-btn:hover { opacity: 0.88; }
+  .empty-cart { text-align: center; color: var(--text-muted); font-size: 13px; padding: 2rem 0; }
+  /* Checkout */
+  #checkout-section { display: none; }
+  .steps { display: flex; align-items: center; margin-bottom: 2rem; }
+  .step { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); }
+  .step.active { color: var(--text-accent); font-weight: 500; }
+  .step.done { color: var(--text-success); }
+  .step-dot { width: 24px; height: 24px; border-radius: 50%; border: 0.5px solid var(--border-strong); background: var(--surface-1); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: var(--text-muted); flex-shrink: 0; }
+  .step.active .step-dot { background: var(--bg-accent); border-color: var(--border-accent); color: var(--text-accent); }
+  .step.done .step-dot { background: var(--bg-success); border-color: var(--border-success); color: var(--text-success); }
+  .step-line { flex: 1; height: 0.5px; background: var(--border); margin: 0 8px; }
+  .co-grid { display: grid; grid-template-columns: 1fr 260px; gap: 20px; align-items: start; }
+  @media (max-width: 600px) { .co-grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 12px; padding: 1.25rem; }
+  .panel-title { font-size: 15px; font-weight: 500; margin-bottom: 1rem; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+  .field input, .field select { width: 100%; padding: 8px 10px; border: 0.5px solid var(--border-strong); border-radius: var(--radius); background: var(--surface-1); color: var(--text-primary); font-size: 14px; outline: none; transition: border-color 0.15s; }
+  .field input:focus, .field select:focus { border-color: var(--fill-accent); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .action-btn { width: 100%; padding: 11px; background: var(--fill-accent); color: var(--on-accent); border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
+  .action-btn:hover { opacity: 0.88; }
+  .order-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .order-item-icon { font-size: 22px; width: 38px; height: 38px; background: var(--surface-1); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .order-item-info { flex: 1; }
+  .order-item-name { font-size: 13px; font-weight: 500; }
+  .order-item-qty { font-size: 12px; color: var(--text-secondary); }
+  .order-item-price { font-size: 13px; font-weight: 500; }
+  .summary-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-secondary); padding: 5px 0; }
+  .summary-row.total { font-size: 15px; font-weight: 500; color: var(--text-primary); border-top: 0.5px solid var(--border); margin-top: 4px; padding-top: 10px; }
+  .card-icons { display: flex; gap: 6px; margin-top: 10px; }
+  .card-icon { padding: 3px 8px; border: 0.5px solid var(--border); border-radius: var(--radius); font-size: 11px; color: var(--text-muted); }
+  .secure { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); margin-top: 8px; justify-content: center; }
+  .co-page { display: none; }
+  .co-page.active { display: block; }
+  /* Success */
+  .success-wrap { text-align: center; padding: 2rem 1rem; }
+  .success-icon { width: 60px; height: 60px; border-radius: 50%; background: var(--bg-success); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; }
+  .success-icon i { font-size: 30px; color: var(--text-success); }
+  .success-title { font-size: 20px; font-weight: 500; margin-bottom: 6px; }
+  .success-sub { font-size: 14px; color: var(--text-secondary); margin-bottom: 1.5rem; }
+  .order-num { font-size: 12px; color: var(--text-muted); background: var(--surface-1); border-radius: var(--radius); padding: 6px 14px; display: inline-block; margin-bottom: 1.5rem; }
+  .back-btn { padding: 10px 24px; border-radius: var(--radius); border: 0.5px solid var(--border-strong); background: var(--surface-1); font-size: 14px; color: var(--text-primary); cursor: pointer; }
+  .back-btn:hover { background: var(--surface-0); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">Shop</div>
+    <button class="cart-btn" onclick="toggleCart()">
+      <i class="ti ti-shopping-cart"></i>
+      Cart
+      <span class="cart-count" id="cart-count">0</span>
+    </button>
+  </div>
+
+  <!-- Shop Section -->
+  <div id="shop-section">
+    <p class="section-title">Featured products</p>
+    <div class="products">
+      <div class="card">
+<div class="card-img">
+    <img src="headset.png" alt="Wireless Headphones" >
+</div>
+        <div class="card-body">
+          <span class="badge badge-new">New</span>
+          <p class="card-title">Wireless Headphones</p>
+          <p class="card-desc">Premium sound with 30-hour battery and active noise cancellation.</p>
+          <div class="card-footer">
+            <div><span class="price">$89</span></div>
+            <button class="add-btn" id="btn-0" onclick="addToCart(0)">
+              <i class="ti ti-plus"></i> Add to cart
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+<div class="card-img">
+    <img src="smartwatch.png" alt="Smart Watch">
+</div>
+        <div class="card-body">
+          <span class="badge badge-sale">Sale</span>
+          <p class="card-title">Smart Watch Pro</p>
+          <p class="card-desc">Track fitness, sleep, and notifications right from your wrist.</p>
+          <div class="card-footer">
+            <div>
+              <span class="price">$129</span>
+              <span class="price-old">$179</span>
+            </div>
+            <button class="add-btn" id="btn-1" onclick="addToCart(1)">
+              <i class="ti ti-plus"></i> Add to cart
+            </button>
+          </div>
+        </div>
+      </div>
+    
+<div class="card">
+    <div class="card-img">
+        <img src="speaker.png" alt="Bluetooth Speaker">
+    </div>
+
+    <div class="card-body">
+        <span class="badge badge-sale">Sale</span>
+
+        <p class="card-title">Bluetooth Speaker</p>
+
+        <p class="card-desc">
+            Powerful stereo sound with deep bass and 12-hour battery life.
+        </p>
+
+        <div class="card-footer">
+            <div>
+                <span class="price">$99</span>
+                <span class="price-old">$129</span>
+            </div>
+
+            <button class="add-btn" id="btn-2" onclick="addToCart(2)">
+                <i class="ti ti-plus"></i> Add to cart
+            </button>
+        </div>
+    </div>
+</div>
+
+    </div>
+  </div>
+
+  <!-- Checkout Section -->
+  <div id="checkout-section">
+    <div class="steps" id="co-steps">
+      <div class="step active" id="s1"><div class="step-dot">1</div>Shipping</div>
+      <div class="step-line"></div>
+      <div class="step" id="s2"><div class="step-dot">2</div>Payment</div>
+      <div class="step-line"></div>
+      <div class="step" id="s3"><div class="step-dot">3</div>Confirm</div>
+    </div>
+
+    <!-- Step 1: Shipping -->
+    <div id="page-shipping" class="co-page active">
+      <div class="co-grid">
+        <div class="panel">
+          <p class="panel-title">Shipping address</p>
+          <div class="field-row">
+            <div class="field"><label>First name</label><input type="text" id="fname" placeholder="Alex"></div>
+            <div class="field"><label>Last name</label><input type="text" id="lname" placeholder="Johnson"></div>
+          </div>
+          <div class="field"><label>Email</label><input type="email" id="email" placeholder="alex@email.com"></div>
+          <div class="field"><label>Address</label><input type="text" id="addr" placeholder="123 Main Street"></div>
+          <div class="field-row">
+            <div class="field"><label>City</label><input type="text" id="city" placeholder="New York"></div>
+            <div class="field"><label>ZIP</label><input type="text" id="zip" placeholder="10001"></div>
+          </div>
+          <div class="field"><label>Country</label>
+            <select id="country">
+              <option>United States</option>
+              <option>United Kingdom</option>
+              <option>Canada</option>
+              <option>India</option>
+              <option>Australia</option>
+            </select>
+          </div>
+          <button class="action-btn" onclick="goPayment()">Continue to payment <i class="ti ti-arrow-right"></i></button>
+        </div>
+        <div class="panel" id="os1"></div>
+      </div>
+    </div>
+
+    <!-- Step 2: Payment -->
+    <div id="page-payment" class="co-page">
+      <div class="co-grid">
+        <div class="panel">
+          <p class="panel-title">Payment details</p>
+          <div class="field"><label>Cardholder name</label><input type="text" id="cname" placeholder="Alex Johnson"></div>
+          <div class="field"><label>Card number</label><input type="text" id="cnum" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)"></div>
+          <div class="field-row">
+            <div class="field"><label>Expiry</label><input type="text" id="exp" placeholder="MM / YY" maxlength="7" oninput="fmtExp(this)"></div>
+            <div class="field"><label>CVV</label><input type="text" id="cvv" placeholder="123" maxlength="4"></div>
+          </div>
+          <div class="card-icons">
+            <span class="card-icon">VISA</span>
+            <span class="card-icon">MC</span>
+            <span class="card-icon">AMEX</span>
+          </div>
+          <button class="action-btn" onclick="goConfirm()"><i class="ti ti-lock"></i> Review order</button>
+          <div class="secure"><i class="ti ti-shield-check"></i> SSL encrypted and secure</div>
+        </div>
+        <div class="panel" id="os2"></div>
+      </div>
+    </div>
+
+    <!-- Step 3: Confirm -->
+    <div id="page-confirm" class="co-page">
+      <div class="co-grid">
+        <div class="panel">
+          <p class="panel-title">Order review</p>
+          <div id="confirm-details" style="font-size:13px;color:var(--text-secondary);line-height:1.9;"></div>
+          <button class="action-btn" onclick="placeOrder()"><i class="ti ti-check"></i> Place order</button>
+        </div>
+        <div class="panel" id="os3"></div>
+      </div>
+    </div>
+
+    <!-- Success -->
+    <div id="page-success" class="co-page">
+      <div class="panel success-wrap">
+        <div class="success-icon"><i class="ti ti-check"></i></div>
+        <p class="success-title">Order placed!</p>
+        <p class="success-sub">A confirmation has been sent to your email.</p>
+        <div class="order-num">Order #EC-<span id="order-id"></span></div><br>
+        <button class="back-btn" onclick="backToShop()">Continue shopping</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cart Sidebar -->
+<div class="overlay" id="overlay" onclick="toggleCart()"></div>
+<div class="cart-sidebar" id="cart-sidebar">
+  <div class="cart-header">
+    <h3>Your cart</h3>
+    <button class="close-btn" onclick="toggleCart()"><i class="ti ti-x"></i></button>
+  </div>
+  <div id="cart-items"></div>
+  <div class="cart-total" id="cart-total" style="display:none;">
+    <div class="total-row"><span>Total</span><span id="total-price">$0</span></div>
+    <button class="checkout-btn" onclick="startCheckout()">Checkout</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const products = [
+    {
+        name:"Wireless Headphones",
+        price:89,
+        image:"headset.png"
+    },
+    {
+        name:"Smart Watch Pro",
+        price:129,
+        image:"smartwatch.png"
+    },
+    {
+        name:"Bluetooth Speaker",
+        price:99,
+        image:"speaker.png"
+    }
+];
+  let cart = [];
+
+  function addToCart(idx) {
+    const ex = cart.find(i => i.idx === idx);
+    ex ? ex.qty++ : cart.push({ idx, qty: 1 });
+    updateCart();
+    flashBtn(idx);
+    showToast(products[idx].name + " added to cart");
+  }
+
+  function flashBtn(idx) {
+    const btn = document.getElementById("btn-" + idx);
+    btn.classList.add("added");
+    btn.innerHTML = '<i class="ti ti-check"></i> Added';
+    setTimeout(() => {
+      btn.classList.remove("added");
+      btn.innerHTML = '<i class="ti ti-plus"></i> Add to cart';
+    }, 1200);
+  }
+
+  function changeQty(idx, delta) {
+    const item = cart.find(i => i.idx === idx);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) cart = cart.filter(i => i.idx !== idx);
+    updateCart();
+  }
+
+  function updateCart() {
+    const count = cart.reduce((s, i) => s + i.qty, 0);
+    document.getElementById("cart-count").textContent = count;
+    const total = cart.reduce((s, i) => s + products[i.idx].price * i.qty, 0);
+    document.getElementById("total-price").textContent = "$" + total;
+    const itemsEl = document.getElementById("cart-items");
+    const totalEl = document.getElementById("cart-total");
+    if (cart.length === 0) {
+      itemsEl.innerHTML = '<p class="empty-cart">Your cart is empty</p>';
+      totalEl.style.display = "none";
+    } else {
+      totalEl.style.display = "block";
+      itemsEl.innerHTML = cart.map(item => {
+        const p = products[item.idx];
+        return `<div class="cart-item">
+<div class="cart-item-icon">
+    <img src="${p.image}" width="40" height="40"
+         style="border-radius:6px;object-fit:cover;">
+</div>
+          <div class="cart-item-info">
+            <p class="cart-item-name">${p.name}</p>
+            <p class="cart-item-price">$${p.price} each</p>
+          </div>
+          <div class="cart-item-qty">
+            <button class="qty-btn" onclick="changeQty(${item.idx}, -1)">−</button>
+            <span class="qty-num">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.idx}, 1)">+</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+  }
+
+  function toggleCart() {
+    document.getElementById("cart-sidebar").classList.toggle("open");
+    document.getElementById("overlay").classList.toggle("open");
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = "✓ " + msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2000);
+  }
+
+  function orderSummaryHTML() {
+    const subtotal = cart.reduce((s, i) => s + products[i.idx].price * i.qty, 0);
+    const shipping = 9;
+    const tax = Math.round(subtotal * 0.08);
+    const total = subtotal + shipping + tax;
+    return `<p class="panel-title">Order summary</p>` +
+      cart.map(i => `<div class="order-item">
+<div class="order-item-icon">
+    <img src="${products[i.idx].image}" width="38" height="38"
+         style="border-radius:6px;object-fit:cover;">
+</div>
+        <div class="order-item-info">
+          <p class="order-item-name">${products[i.idx].name}</p>
+          <p class="order-item-qty">Qty: ${i.qty}</p>
+        </div>
+        <p class="order-item-price">$${products[i.idx].price * i.qty}</p>
+      </div>`).join("") +
+      `<div style="margin-top:10px;">
+        <div class="summary-row"><span>Subtotal</span><span>$${subtotal}</span></div>
+        <div class="summary-row"><span>Shipping</span><span>$${shipping}</span></div>
+        <div class="summary-row"><span>Tax (8%)</span><span>$${tax}</span></div>
+        <div class="summary-row total"><span>Total</span><span>$${total}</span></div>
+      </div>`;
+  }
+
+  function startCheckout() {
+    if (cart.length === 0) { showToast("Your cart is empty"); return; }
+    document.getElementById("cart-sidebar").classList.remove("open");
+    document.getElementById("overlay").classList.remove("open");
+    document.getElementById("shop-section").style.display = "none";
+    document.getElementById("checkout-section").style.display = "block";
+    ["os1","os2","os3"].forEach(id => document.getElementById(id).innerHTML = orderSummaryHTML());
+    setStep(1);
+    showCoPage("page-shipping");
+  }
+
+  function setStep(n) {
+    [1,2,3].forEach(i => {
+      const el = document.getElementById("s" + i);
+      el.className = "step" + (i < n ? " done" : i === n ? " active" : "");
+      el.querySelector(".step-dot").innerHTML = i < n ? '<i class="ti ti-check" style="font-size:12px;"></i>' : i;
+    });
+  }
+
+  function showCoPage(id) {
+    ["page-shipping","page-payment","page-confirm","page-success"].forEach(p => {
+      document.getElementById(p).className = "co-page" + (p === id ? " active" : "");
+    });
+  }
+
+  function goPayment() {
+    if (!document.getElementById("fname").value.trim() || !document.getElementById("addr").value.trim()) {
+      alert("Fill in your name and address to continue."); return;
+    }
+    setStep(2); showCoPage("page-payment");
+  }
+
+  function goConfirm() {
+    const cnum = document.getElementById("cnum").value.replace(/\s/g,"");
+    if (cnum.length < 15) { alert("Enter a valid card number."); return; }
+    const fname = document.getElementById("fname").value;
+    const lname = document.getElementById("lname").value;
+    const email = document.getElementById("email").value;
+    const addr = document.getElementById("addr").value;
+    const city = document.getElementById("city").value;
+    const country = document.getElementById("country").value;
+    document.getElementById("confirm-details").innerHTML =
+      `<b style="color:var(--text-primary)">Ship to</b><br>${fname} ${lname}<br>${addr}, ${city}<br>${country}<br>${email}<br><br>
+       <b style="color:var(--text-primary)">Payment</b><br>Card ending in ${document.getElementById("cnum").value.slice(-4)}`;
+    setStep(3); showCoPage("page-confirm");
+  }
+
+  function placeOrder() {
+    document.getElementById("order-id").textContent = Math.floor(100000 + Math.random() * 900000);
+    document.getElementById("co-steps").style.display = "none";
+    showCoPage("page-success");
+  }
+
+  function backToShop() {
+    cart = [];
+    updateCart();
+    document.getElementById("shop-section").style.display = "block";
+    document.getElementById("checkout-section").style.display = "none";
+    document.getElementById("co-steps").style.display = "flex";
+  }
+
+  function fmtCard(el) {
+    let v = el.value.replace(/\D/g,"").slice(0,16);
+    el.value = v.replace(/(.{4})/g,"$1 ").trim();
+  }
+  function fmtExp(el) {
+    let v = el.value.replace(/\D/g,"").slice(0,4);
+    if (v.length >= 2) v = v.slice(0,2) + " / " + v.slice(2);
+    el.value = v;
+  }
+
+  updateCart();
+</script>
+</body>
+</html>
